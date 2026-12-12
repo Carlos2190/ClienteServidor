@@ -176,6 +176,11 @@ RewriteRule ^(.*)$ index.php [QSA,L]
 - Relación con miembros y tipos de membresía
 - Historial de pagos
 
+### Gestión de Rutinas de Ejercicios (Grupo #3)
+- Crear, listar, editar y eliminar rutinas por miembro
+- Administrar los ejercicios de cada rutina (series, repeticiones, peso, descanso)
+- Ejecución en dos nodos con Docker: ver [MODULO_RUTINAS.md](MODULO_RUTINAS.md)
+
 ## 🔄 Flujo de Comunicación Cliente-Servidor
 
 ```
