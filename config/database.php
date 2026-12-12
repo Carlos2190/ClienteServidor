@@ -11,7 +11,8 @@ class Database {
     private static $instance = null;
     private $connection;
     
-    // Configuración de conexión - SERVIDOR
+    // Configuración de conexión - SERVIDOR (valores por defecto)
+    // Se pueden sobrescribir con las variables de entorno DB_HOST, DB_PORT, DB_NAME, DB_USER y DB_PASS
     // Nota: En macOS con Homebrew, PostgreSQL usa el usuario actual como superusuario
     private const DB_HOST = 'localhost';
     private const DB_NAME = 'gimnasio_db';
@@ -25,8 +26,12 @@ class Database {
      */
     private function __construct() {
         try {
-            $dsn = "pgsql:host=" . self::DB_HOST . ";port=" . self::DB_PORT . ";dbname=" . self::DB_NAME;
-            $this->connection = new PDO($dsn, self::DB_USER, self::DB_PASS, [
+            $dsn = "pgsql:host=" . (getenv('DB_HOST') ?: self::DB_HOST)
+                . ";port=" . (getenv('DB_PORT') ?: self::DB_PORT)
+                . ";dbname=" . (getenv('DB_NAME') ?: self::DB_NAME);
+            $user = getenv('DB_USER') ?: self::DB_USER;
+            $pass = getenv('DB_PASS') ?: self::DB_PASS;
+            $this->connection = new PDO($dsn, $user, $pass, [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES => false
