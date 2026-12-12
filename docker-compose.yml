@@ -1,0 +1,67 @@
+# Simulación de la arquitectura Cliente-Servidor en DOS NODOS con IP propia.
+#
+#   NODO 1 - CLIENTE   172.28.0.10   Nginx: archivos estáticos; pide las páginas al servidor por HTTP
+#   NODO 2 - SERVIDOR  172.28.0.20   PHP + Apache (MVC) y PostgreSQL
+#
+# Uso:  docker compose up -d --build   ->   http://localhost:8080
+
+services:
+  cliente:
+    build:
+      context: .
+      dockerfile: docker/cliente/Dockerfile
+    container_name: gym-nodo1-cliente
+    hostname: nodo-cliente
+    ports:
+      - "8080:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      red-gimnasio:
+        ipv4_address: 172.28.0.10
+
+  # No publica puertos: solo se llega a él a través de la red, desde el nodo cliente
+  servidor:
+    build:
+      context: .
+      dockerfile: docker/servidor/Dockerfile
+    container_name: gym-nodo2-servidor
+    hostname: nodo-servidor
+    environment:
+      DB_HOST: 127.0.0.1
+      DB_NAME: gimnasio_db
+      DB_USER: gimnasio
+      MOSTRAR_NODOS: "1"
+    networks:
+      red-gimnasio:
+        ipv4_address: 172.28.0.20
+
+  # PostgreSQL vive DENTRO del nodo servidor (comparte su red) y solo escucha en 127.0.0.1:
+  # el nodo cliente no puede conectarse a la base. Por eso no se necesita contraseña.
+  db:
+    image: postgres:14-alpine
+    container_name: gym-nodo2-db
+    network_mode: "service:servidor"
+    command: postgres -c listen_addresses=127.0.0.1
+    environment:
+      POSTGRES_DB: gimnasio_db
+      POSTGRES_USER: gimnasio
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+      - datos-gimnasio:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "gimnasio", "-d", "gimnasio_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+networks:
+  red-gimnasio:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+
+volumes:
+  datos-gimnasio:
