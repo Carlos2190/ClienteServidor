@@ -63,7 +63,7 @@ try {
     
     // SERVIDOR: Valida que el método existe
     if (!method_exists($controller, $action)) {
-        die('Acción no encontrada: ' . $action);
+        die('Acción no encontrada: ' . htmlspecialchars($action));
     }
     
     // SERVIDOR: Ejecuta la acción del controlador
@@ -75,6 +75,9 @@ try {
     
 } catch (Exception $e) {
     // SERVIDOR: Maneja errores y envía respuesta al CLIENTE
-    die('Error del servidor: ' . $e->getMessage());
+    // El detalle queda en el log del SERVIDOR, no se expone al CLIENTE
+    error_log($e->getMessage());
+    http_response_code(500);
+    die('Error interno del servidor');
 }
 

@@ -32,7 +32,10 @@ class Database {
                 PDO::ATTR_EMULATE_PREPARES => false
             ]);
         } catch (PDOException $e) {
-            die("Error de conexión al servidor de base de datos: " . $e->getMessage());
+            // El detalle queda en el log del SERVIDOR, no se expone al CLIENTE
+            error_log($e->getMessage());
+            http_response_code(500);
+            die("Error de conexión al servidor de base de datos");
         }
     }
     
