@@ -286,6 +286,45 @@ body {
     margin-top: 2rem;
 }
 
+/* Módulo Rutinas */
+.inline-form {
+    display: inline-block;
+}
+
+.section-title {
+    margin: 2rem 0 1rem;
+}
+
+.routine-summary {
+    margin-bottom: 1rem;
+}
+
+.checkbox-group {
+    border: none;
+}
+
+.checkbox-group legend {
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.form-group.checkbox-group label {
+    display: inline-block;
+    margin-right: 1rem;
+    font-weight: normal;
+}
+
+.form-group.checkbox-group input {
+    width: auto;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1rem;
+    align-items: end;
+}
+
 /* Footer */
 .footer {
     background-color: var(--text-color);

@@ -49,6 +49,35 @@ CREATE TABLE IF NOT EXISTS payments (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Tabla de Rutinas de Ejercicios (Grupo #3)
+CREATE TABLE IF NOT EXISTS routines (
+    id SERIAL PRIMARY KEY,
+    member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+    name VARCHAR(100) NOT NULL,
+    goal VARCHAR(20) NOT NULL CHECK (goal IN ('strength', 'hypertrophy', 'fat_loss', 'endurance', 'mobility')),
+    level VARCHAR(20) NOT NULL CHECK (level IN ('beginner', 'intermediate', 'advanced')),
+    training_days VARCHAR(80) NOT NULL, -- Ej: 'Lunes, Miércoles, Viernes'
+    duration_weeks INTEGER NOT NULL CHECK (duration_weeks BETWEEN 1 AND 52),
+    status VARCHAR(20) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
+    description TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Tabla de Ejercicios de cada Rutina (Grupo #3)
+CREATE TABLE IF NOT EXISTS routine_exercises (
+    id SERIAL PRIMARY KEY,
+    routine_id INTEGER NOT NULL REFERENCES routines(id) ON DELETE CASCADE,
+    name VARCHAR(100) NOT NULL,
+    muscle_group VARCHAR(20) NOT NULL CHECK (muscle_group IN ('chest', 'back', 'legs', 'shoulders', 'arms', 'core', 'cardio', 'full_body')),
+    sets INTEGER NOT NULL CHECK (sets BETWEEN 1 AND 20),
+    reps INTEGER NOT NULL CHECK (reps BETWEEN 1 AND 100),
+    weight_kg DECIMAL(5, 2) CHECK (weight_kg BETWEEN 0 AND 500),
+    rest_seconds INTEGER NOT NULL DEFAULT 60 CHECK (rest_seconds BETWEEN 0 AND 600)
+);
+
+CREATE INDEX IF NOT EXISTS idx_routines_member_id ON routines(member_id);
+CREATE INDEX IF NOT EXISTS idx_routine_exercises_routine_id ON routine_exercises(routine_id);
+
 -- Insertar datos de ejemplo para tipos de membresía
 INSERT INTO membership_types (name, price, duration_days, description) VALUES
     ('Mensual', 50.00, 30, 'Membresía mensual estándar'),
@@ -69,3 +98,18 @@ INSERT INTO classes (name, instructor, schedule_time, schedule_days, capacity, d
     ('Pilates', 'Laura Sánchez', '10:00:00', 'Lunes, Miércoles, Viernes', 18, 'Clase de pilates para fortalecimiento')
 ON CONFLICT DO NOTHING;
 
+-- Datos de ejemplo de rutinas (solo si la tabla está vacía)
+INSERT INTO routines (member_id, name, goal, level, training_days, duration_weeks, description)
+SELECT id, 'Fuerza Básica', 'strength', 'beginner', 'Lunes, Miércoles, Viernes', 8, 'Rutina inicial con ejercicios compuestos'
+FROM members
+WHERE email = 'juan.perez@email.com' AND NOT EXISTS (SELECT 1 FROM routines);
+
+INSERT INTO routine_exercises (routine_id, name, muscle_group, sets, reps, weight_kg, rest_seconds)
+SELECT r.id, e.name, e.muscle_group, e.sets, e.reps, e.weight_kg, e.rest_seconds
+FROM routines r
+CROSS JOIN (VALUES
+    ('Sentadilla', 'legs', 4, 8, 40.00, 120),
+    ('Press de banca', 'chest', 4, 8, 30.00, 120),
+    ('Plancha', 'core', 3, 30, NULL, 60)
+) AS e(name, muscle_group, sets, reps, weight_kg, rest_seconds)
+WHERE r.name = 'Fuerza Básica' AND NOT EXISTS (SELECT 1 FROM routine_exercises);
